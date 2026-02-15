@@ -1,0 +1,131 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 3,
+  "summary": "Build an HG3 Official Music Distribution web app where users can authenticate, create releases with metadata, upload artwork/audio, convert audio+image into a video via ffmpeg.wasm, and upload the resulting video to YouTube using the YouTube Data API with OAuth 2.0 (API key, client ID/secret, redirect URIs).",
+  "architectural_notes": [
+    "Do not implement automatic uploads to Audiomack/SoundCloud/Bandcamp (no supported APIs).",
+    "Use YouTube Data API (not YouTube Music API) for uploads.",
+    "YouTube uploads must use OAuth 2.0 redirect flow; cannot programmatically upload via youtube.com/upload endpoint."
+  ],
+  "known_issues": [],
+  "isFixRequest": false,
+  "imageRequirements": "## Required Images\n- Modern music distribution company logo mark with the text “HG3” (hg3-logo.dim_512x512.png)\n- Simple “HG3” favicon icon (hg3-favicon.dim_128x128.png)",
+  "existing_features": [
+    {
+      "id": "feature-implement-user-authentication-using-internet-identity-with-a-complete-auth-ux-create-login-logout-and-a-persistent-signed-in-state-across-refreshes",
+      "title": "Implement user authentication using Internet Identity with a complete auth UX: create/login, logout, and a persistent signed-in state across refreshes.",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-build-frontend-screens-to-create-and-manage-releases-a-dashboard-listing-releases-a-create-release-form-for-metadata-and-a-release-detail-page-that-shows-metadata-artwork-audio-conversion-status-and-youtube-upload-status",
+      "title": "Build frontend screens to create and manage releases: a dashboard listing releases, a create-release form for metadata, and a release detail page that shows metadata, artwork, audio, conversion status, and YouTube upload status.",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-support-uploading-and-storing-artwork-and-audio-files-for-each-release-the-app-must-associate-uploaded-media-with-the-release-and-allow-users-to-replace-files",
+      "title": "Support uploading and storing artwork and audio files for each release. The app must associate uploaded media with the release and allow users to replace files.",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-client-side-conversion-of-uploaded-audio-a-static-image-into-a-video-using-ffmpeg-wasm-with-progress-feedback-error-handling-and-storing-the-generated-video-output-for-the-release",
+      "title": "Implement client-side conversion of uploaded audio + a static image into a video using ffmpeg.wasm, with progress feedback, error handling, and storing the generated video output for the release.",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-youtube-upload-integration-using-the-youtube-data-api-and-an-oauth-2-0-authorization-flow-that-redirects-users-to-google-login-consent-and-returns-to-the-app-via-a-configured-redirect-uri-the-app-must-allow-users-to-enter-the-youtube-api-key-oauth-client-id-oauth-client-secret-and-redirect-uri-values-and-then-upload-the-generated-video-to-youtube-programmatically",
+      "title": "Add YouTube upload integration using the YouTube Data API and an OAuth 2.0 authorization flow that redirects users to Google login/consent and returns to the app via a configured redirect URI. The app must allow users to enter the YouTube API key, OAuth client ID, OAuth client secret, and redirect URI values, and then upload the generated video to YouTube programmatically.",
+      "reqIds": [
+        "REQ-6"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-persist-and-display-per-release-distribution-status-for-youtube-e-g-not-connected-connected-upload-in-progress-uploaded-with-resulting-youtube-video-id-url-and-show-the-resulting-youtube-link-when-available",
+      "title": "Persist and display per-release distribution status for YouTube (e.g., not connected / connected / upload in progress / uploaded with resulting YouTube video ID/URL), and show the resulting YouTube link when available.",
+      "reqIds": [
+        "REQ-7"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-apply-a-coherent-distinctive-visual-theme-for-the-hg3-official-music-distribution-app-colors-typography-spacing-and-component-styling-and-use-it-consistently-across-auth-dashboard-release-creation-and-release-detail-flows",
+      "title": "Apply a coherent, distinctive visual theme for the HG3 Official Music Distribution app (colors, typography, spacing, and component styling) and use it consistently across auth, dashboard, release creation, and release detail flows.",
+      "reqIds": [
+        "REQ-8"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-minimal-manual-distribution-links-section-on-the-release-detail-page-that-presents-outbound-links-to-the-upload-pages-for-audiomack-soundcloud-and-bandcamp-no-automated-uploads",
+      "title": "Add a minimal “Manual distribution links” section on the release detail page that presents outbound links to the upload pages for Audiomack, SoundCloud, and Bandcamp (no automated uploads).",
+      "reqIds": [
+        "REQ-9"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-generate-and-include-basic-static-brand-assets-for-the-app-logo-simple-favicon-and-render-them-in-the-ui-header-nav-and-browser-tab-store-generated-images-under-frontend-public-assets-generated",
+      "title": "Generate and include basic static brand assets for the app (logo + simple favicon) and render them in the UI (header/nav and browser tab). Store generated images under frontend/public/assets/generated.",
+      "reqIds": [
+        "REQ-10"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "User authentication: signup/login/logout",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-2",
+      "summary": "Create new release (no release date, no approval/waiting) with metadata storage",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Upload artwork and audio files for a release",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-4",
+      "summary": "Convert audio + static image into a video using ffmpeg.wasm",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-5",
+      "summary": "YouTube upload integration via YouTube Data API using OAuth 2.0 (API key, client ID/secret, redirect URIs)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-7",
+      "summary": "Create backend data models and APIs to support per-user music releases, including creating, listing, viewing, and deleting releases. A release must not require a release date and must not require any approval/waiting state.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "status": "pending"
+    }
+  ],
+  "gameProjectType": "none",
+  "projectName": "HG3 Official Music Distribution Company",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

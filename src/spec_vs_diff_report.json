@@ -1,0 +1,75 @@
+{
+  "kind": "spec_vs_diff_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-15T21:25:52.758Z",
+  "summary": "Diff adds a single Motoko backend actor with release/user-profile models, storage/authorization mixins, and a Tailwind-themed React frontend with authenticated routing, release pages, media upload UI, ffmpeg.wasm conversion, IndexedDB video persistence, and YouTube OAuth + upload UI logic. Some requested items (notably brand favicon usage) are not evidenced in the provided diff summary, and a few unrequested capabilities (user profiles/admin secret access-control init) appear to be added.",
+  "missing_requirements": [
+    {
+      "id": "REQ-10",
+      "requirement": "Generate and include basic static brand assets for the app (logo + simple favicon) and render them in the UI (header/nav and browser tab). Store generated images under frontend/public/assets/generated.",
+      "reason": "The diff shows the logo being referenced in the header (AppLayout), but does not provide evidence of a generated favicon file under frontend/public/assets/generated nor evidence that the favicon is wired into the browser tab (e.g., via index.html or equivalent). Omitted files may contain assets, but they are not shown in the provided diff summary.",
+      "evidence": [
+        "frontend/src/components/layout/AppLayout.tsx (references /assets/generated/hg3-logo.dim_512x512.png)",
+        "File diff summary: omitted files due to limits (assets/favicon linkage not shown)"
+      ]
+    }
+  ],
+  "hallucinated_features": [
+    {
+      "description": "User profile management (get/save caller profile + profile setup dialog)",
+      "reason": "BuildRequest does not request user profiles or a required name-collection flow; this is additional functionality beyond auth, releases, media, conversion, and distribution.",
+      "evidence": [
+        "backend/main.mo (UserProfile type, getCallerUserProfile, saveCallerUserProfile)",
+        "frontend/src/components/auth/ProfileSetupDialog.tsx",
+        "frontend/src/hooks/useUserProfile.ts"
+      ]
+    },
+    {
+      "description": "Admin/secret-based access control initialization via URL parameter (caffeineAdminToken)",
+      "reason": "BuildRequest requires Internet Identity auth and explicitly disallows third-party auth providers; it does not request an admin secret token mechanism or URL-parameter-based privileged initialization.",
+      "evidence": [
+        "frontend/src/hooks/useActor.ts (getSecretParameter('caffeineAdminToken'), actor._initializeAccessControlWithSecret)",
+        "backend/main.mo (authorization/access-control, MixinAuthorization; _initializeAccessControlWithSecret implied)"
+      ]
+    }
+  ],
+  "confidence": 0.58,
+  "changed_files": [
+    "all_files_summary.json",
+    "backend/main.mo",
+    "frontend-file-summaries.txt",
+    "frontend/index.css",
+    "frontend/index.html",
+    "frontend/src/App.tsx",
+    "frontend/src/components/auth/AuthGate.tsx",
+    "frontend/src/components/auth/ProfileSetupDialog.tsx",
+    "frontend/src/components/layout/AppLayout.tsx",
+    "frontend/src/components/releases/ArtworkUploader.tsx",
+    "frontend/src/components/releases/AudioUploader.tsx",
+    "frontend/src/components/releases/ConvertToVideoPanel.tsx",
+    "frontend/src/components/releases/ManualDistributionLinks.tsx",
+    "frontend/src/components/releases/YouTubeStatusBadge.tsx",
+    "frontend/src/components/releases/YouTubeUploadPanel.tsx",
+    "frontend/src/hooks/useActor.ts",
+    "frontend/src/hooks/useInternetIdentity.ts",
+    "frontend/src/hooks/useQueries.ts",
+    "frontend/src/hooks/useReleaseMedia.ts",
+    "frontend/src/hooks/useUserProfile.ts",
+    "frontend/src/index.css",
+    "frontend/src/lib/ffmpeg/ffmpegClient.ts",
+    "frontend/src/lib/videoStore/indexedDbVideoStore.ts",
+    "frontend/src/lib/youtube/oauth.ts",
+    "frontend/src/lib/youtube/upload.ts",
+    "frontend/src/lib/youtube/youtubeConfigStore.ts",
+    "frontend/src/main.tsx",
+    "frontend/src/pages/CreateReleasePage.tsx",
+    "frontend/src/pages/DashboardPage.tsx",
+    "frontend/src/pages/LandingPage.tsx",
+    "frontend/src/pages/ReleaseDetailPage.tsx",
+    "frontend/src/pages/YouTubeOAuthCallbackPage.tsx",
+    "frontend/src/pages/YouTubeSettingsPage.tsx",
+    "frontend/src/utils/urlParams.ts",
+    "frontend/tailwind.config.js",
+    "project_state.json"
+  ]
+}

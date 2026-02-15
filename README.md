@@ -1,2 +1,3 @@
-# hg3-official-music-distribution-company
-Exported from Caffeine project: HG3 Official Music Distribution Company
+## HG3 Official Music Distribution Company
+
+To run app build and run docker image: `docker build -t app . docker run -it --network host app`

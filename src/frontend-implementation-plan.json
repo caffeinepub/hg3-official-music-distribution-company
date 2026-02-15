@@ -1,0 +1,313 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "HG3 Music Distribution (Frontend): Auth, Releases UI, Media Upload, ffmpeg.wasm, and YouTube OAuth2 Upload",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "summary": "Implement Internet Identity authentication UX with persistent session, logout, and route guarding for release flows.",
+      "acceptanceCriteria": [
+        "Users can sign in with Internet Identity and see their authenticated state in the UI.",
+        "Users can log out and return to an unauthenticated state.",
+        "Unauthenticated users cannot access release creation/upload pages (they are redirected or shown a sign-in prompt)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "create",
+          "description": "Add app routing and top-level auth state wiring using the existing Internet Identity provider; include protected routes for dashboard, create release, and release detail. Use shadcn-ui layout primitives (e.g., Card/Button) to present sign-in prompts consistently. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/auth/AuthGate.tsx",
+          "operation": "create",
+          "description": "Create a reusable auth guard that checks the Internet Identity state and either renders children or redirects/shows a sign-in screen; ensure it clears/avoids showing restricted data for guests. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/auth/LoginButton.tsx",
+          "operation": "create",
+          "description": "Create login/logout button UX using useInternetIdentity; on logout clear React Query cache to remove any cached release/profile data (per authorization component guidance). Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/hooks/useUserProfile.ts",
+          "operation": "create",
+          "description": "Add React Query hooks for getCallerUserProfile/saveCallerUserProfile and a derived 'needsProfileSetup' state to avoid modal flash (per authorization component guidance). Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/auth/ProfileSetupDialog.tsx",
+          "operation": "create",
+          "description": "Prompt for a human-readable name on first login (when getCallerUserProfile returns null) and save via saveCallerUserProfile; use shadcn-ui Dialog/Input/Button for consistent UX. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "summary": "Build release dashboard, create-release form, and release detail page with clear display of metadata, assets, conversion status, and YouTube status.",
+      "acceptanceCriteria": [
+        "A signed-in user can create a release by entering metadata and saving it.",
+        "A signed-in user can view a list of their releases and open a release detail view.",
+        "The release detail page clearly displays current assets (artwork/audio/video if generated) and actions available."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/hooks/useReleases.ts",
+          "operation": "create",
+          "description": "Create React Query hooks for listing releases, fetching a release, creating, and deleting, using the backend actor methods exposed in frontend typings; handle authorization errors gracefully in UI. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/DashboardPage.tsx",
+          "operation": "create",
+          "description": "Implement a protected dashboard that lists the signed-in user's releases with actions to view and delete, plus CTA to create a release; use shadcn-ui Table/Card/Button for consistent presentation. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/CreateReleasePage.tsx",
+          "operation": "create",
+          "description": "Implement a protected create-release form for required metadata (title, artist, description) and submit via createRelease; validate required fields and show errors inline using shadcn-ui Form/Input/Textarea. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/ReleaseDetailPage.tsx",
+          "operation": "create",
+          "description": "Implement a protected release detail view that shows metadata, current artwork/audio list, generated video preview (if present), conversion controls, and YouTube upload section including current YouTube status (from release.youtubeStatus). Use shadcn-ui Tabs/Badge/Progress for clarity. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/layout/AppLayout.tsx",
+          "operation": "create",
+          "description": "Create a shared layout (header/nav + content container) used by all primary pages to ensure consistent structure; include auth controls and brand logo. Use shadcn-ui Navigation/Dropdown primitives where appropriate. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/releases/ReleaseCard.tsx",
+          "operation": "create",
+          "description": "Create a release summary component used by the dashboard list, showing title/artist and current YouTube/conversion state at a glance. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "summary": "Enable uploading, persisting, reloading, and replacing artwork and audio files per release with basic validation.",
+      "acceptanceCriteria": [
+        "Users can upload an artwork image file and an audio file for a release.",
+        "Uploaded assets are persisted on the backend and can be reloaded after refresh.",
+        "Users can replace artwork/audio for an existing release.",
+        "The UI validates basic constraints (file required before conversion; reasonable file type checks for image/audio)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/hooks/useReleaseMedia.ts",
+          "operation": "create",
+          "description": "Add media upload hooks using the blob-storage ExternalBlob to upload bytes with progress and call actor methods to associate artwork/audio with a release; expose progress and error states for UI. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/releases/ArtworkUploader.tsx",
+          "operation": "create",
+          "description": "Implement artwork upload/replace UI with file type validation (common image types) and upload progress; display current artwork using ExternalBlob.getDirectURL() for efficient loading. Use shadcn-ui Input/Button/Progress. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/releases/AudioUploader.tsx",
+          "operation": "create",
+          "description": "Implement audio upload/replace UI with file type validation (common audio types) and upload progress; list current audio assets and allow selecting which audio to convert. Use shadcn-ui Input/Button/Progress. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/ReleaseDetailPage.tsx",
+          "operation": "modify",
+          "description": "Wire ArtworkUploader and AudioUploader into the release detail page; ensure conversion and YouTube upload actions are disabled until required media is present. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "summary": "Convert release artwork + audio into a video client-side using ffmpeg.wasm with progress, error handling, preview, and persisted attachment per release.",
+      "acceptanceCriteria": [
+        "User can start a conversion that combines the current release artwork (static image) and audio into a playable video file (e.g., MP4).",
+        "The UI shows conversion progress and handles failures with a clear message.",
+        "After conversion, the user can preview the generated video in the browser.",
+        "The generated video can be saved/attached to the release (persisted via the app’s storage approach)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/package.json",
+          "operation": "create",
+          "description": "Add required client-side dependencies for ffmpeg.wasm video rendering (and any required type packages) and ensure build tooling includes them."
+        },
+        {
+          "path": "frontend/src/lib/ffmpeg/ffmpegClient.ts",
+          "operation": "create",
+          "description": "Implement a lazy-loaded ffmpeg.wasm wrapper that combines selected audio + artwork into an MP4 and reports progress to the UI; include robust error surfaces for failed conversions."
+        },
+        {
+          "path": "frontend/src/lib/videoStore/indexedDbVideoStore.ts",
+          "operation": "create",
+          "description": "Persist generated video output per release in browser storage (IndexedDB) so it survives refresh; provide get/set/delete and metadata helpers (mime, size, createdAt)."
+        },
+        {
+          "path": "frontend/src/components/releases/ConvertToVideoPanel.tsx",
+          "operation": "create",
+          "description": "Add a conversion control panel: validates required artwork+audio, starts conversion, shows progress and errors, and on success saves video to IndexedDB and shows a preview player. Use shadcn-ui Progress/Alert/Button. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/ReleaseDetailPage.tsx",
+          "operation": "modify",
+          "description": "Wire ConvertToVideoPanel into the release detail page; load any previously generated video from IndexedDB on page load and show preview if present. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-6",
+      "summary": "Implement YouTube OAuth2 configuration UI, Google consent redirect flow, and programmatic YouTube upload of the generated video with progress and status feedback.",
+      "acceptanceCriteria": [
+        "The app provides a settings/config UI for: YouTube API key, OAuth client ID, OAuth client secret, and redirect URI.",
+        "Clicking “Connect Google/YouTube” sends the user to Google OAuth consent and returns to the app using the provided redirect URI.",
+        "After authorization, the app can upload the generated video file to YouTube using the YouTube Data API and show upload progress and final success/failure status.",
+        "Upload requires an existing generated video; the UI prevents upload if no video is available."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/lib/youtube/youtubeConfigStore.ts",
+          "operation": "create",
+          "description": "Implement local persistence (e.g., localStorage) for YouTube API key, OAuth client ID, OAuth client secret, and redirect URI; include safe parsing and clear/reset utilities."
+        },
+        {
+          "path": "frontend/src/pages/YouTubeSettingsPage.tsx",
+          "operation": "create",
+          "description": "Create a protected settings page where users enter YouTube API key, OAuth client ID/secret, and redirect URI; include a “Connect Google/YouTube” button that initiates OAuth2. Use shadcn-ui Form/Input/Button. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/lib/youtube/oauth.ts",
+          "operation": "create",
+          "description": "Implement OAuth2 authorization URL construction and token exchange using the user-provided client details; store tokens locally for subsequent upload calls; include clear error handling for missing/invalid configuration."
+        },
+        {
+          "path": "frontend/src/pages/YouTubeOAuthCallbackPage.tsx",
+          "operation": "create",
+          "description": "Handle redirect URI return: parse authorization code/state, exchange for tokens, and navigate back to the relevant release detail or settings with a success/failure message. Use shadcn-ui Alert for status. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/lib/youtube/upload.ts",
+          "operation": "create",
+          "description": "Implement YouTube Data API upload of the generated video with upload progress (e.g., XMLHttpRequest progress events); return final videoId/url and surface failures clearly."
+        },
+        {
+          "path": "frontend/src/components/releases/YouTubeUploadPanel.tsx",
+          "operation": "create",
+          "description": "Add UI on release detail to (1) enforce presence of generated video, (2) show connect status, (3) upload with progress, and (4) show success/failure. Use shadcn-ui Progress/Badge/Button. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/ReleaseDetailPage.tsx",
+          "operation": "modify",
+          "description": "Wire YouTubeUploadPanel into the release detail page and ensure upload is blocked when no generated video exists in IndexedDB. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Register routes for YouTube settings and OAuth callback return path, and ensure they are protected where appropriate (settings protected; callback may be accessible but should finalize tokens then route into protected areas). Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-7",
+      "summary": "Display and persist per-release YouTube distribution status and show resulting YouTube link on success.",
+      "acceptanceCriteria": [
+        "After an upload attempt, the release detail page displays the current YouTube status.",
+        "On successful upload, the app stores and displays the YouTube video ID and a clickable URL.",
+        "Status remains visible after page refresh."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/hooks/useYouTubeStatus.ts",
+          "operation": "create",
+          "description": "Add helper hooks/mutations to update the release YouTube status via the backend actor and to derive user-friendly status labels for UI; ensure status is refreshed after updates. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/releases/YouTubeStatusBadge.tsx",
+          "operation": "create",
+          "description": "Create a compact status indicator (not connected/connected/uploading/uploaded) that can render the uploaded URL when available; use shadcn-ui Badge. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/releases/YouTubeUploadPanel.tsx",
+          "operation": "modify",
+          "description": "On connect/upload actions, update per-release status using the backend status update capability and reflect intermediate states (including upload-in-progress) in the UI; display resulting YouTube URL when uploaded. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/ReleaseDetailPage.tsx",
+          "operation": "modify",
+          "description": "Ensure the release detail page always renders current YouTube status from the fetched release and shows a clickable link when uploaded. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-8",
+      "summary": "Apply a consistent HG3 visual theme (Tailwind) across auth, dashboard, create, and detail flows.",
+      "acceptanceCriteria": [
+        "All primary pages share consistent typography, color palette, and layout structure.",
+        "Buttons, forms, and navigation look and behave consistently across the app.",
+        "The design does not rely on default unstyled elements; Tailwind styling is applied throughout."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/index.css",
+          "operation": "create",
+          "description": "Define HG3 theme tokens and base typography/spacing using Tailwind layers and CSS variables (aligned to the existing Tailwind config using oklch CSS vars); ensure consistent backgrounds, text, and form styling across the app."
+        },
+        {
+          "path": "frontend/tailwind.config.js",
+          "operation": "modify",
+          "description": "Adjust/extend Tailwind theme settings (colors/radius/typography) as needed to create a distinctive HG3 brand palette and consistent component styling across pages."
+        },
+        {
+          "path": "frontend/src/components/layout/AppLayout.tsx",
+          "operation": "modify",
+          "description": "Ensure header/nav/content spacing and page container styling are consistent across routes; apply shared Tailwind utility patterns for buttons/forms and avoid unstyled defaults. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-9",
+      "summary": "Add manual outbound distribution links for Audiomack, SoundCloud, and Bandcamp on release detail (no automation).",
+      "acceptanceCriteria": [
+        "Release detail page shows links to Audiomack upload, SoundCloud upload, and Bandcamp upload pages.",
+        "The app does not attempt to upload to those services automatically."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/releases/ManualDistributionLinks.tsx",
+          "operation": "create",
+          "description": "Create a simple section that presents outbound links to Audiomack, SoundCloud, and Bandcamp upload pages with clear labeling; ensure links are static and do not trigger any automated upload. Use shadcn-ui Card for styling consistency. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/ReleaseDetailPage.tsx",
+          "operation": "modify",
+          "description": "Render the ManualDistributionLinks section on the release detail page below the automated distribution controls. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-10",
+      "summary": "Add generated brand assets (logo + favicon) as static public files and render them in header and browser tab.",
+      "acceptanceCriteria": [
+        "A generated logo image is present in frontend/public/assets/generated and displayed in the app header.",
+        "A generated favicon is present in frontend/public/assets/generated and used by the app.",
+        "Assets are loaded as static files (not served through the backend)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/public/assets/generated/hg3-logo.dim_512x512.png",
+          "operation": "create",
+          "description": "Add the generated HG3 logo asset at the required path for static serving and UI usage."
+        },
+        {
+          "path": "frontend/public/assets/generated/hg3-favicon.dim_128x128.png",
+          "operation": "create",
+          "description": "Add the generated HG3 favicon asset at the required path for static serving and browser tab usage."
+        },
+        {
+          "path": "frontend/index.html",
+          "operation": "modify",
+          "description": "Wire the favicon to use frontend/public/assets/generated/hg3-favicon.dim_128x128.png and ensure the document title remains in English."
+        },
+        {
+          "path": "frontend/src/components/layout/AppLayout.tsx",
+          "operation": "modify",
+          "description": "Render the static brand logo from frontend/public/assets/generated/hg3-logo.dim_512x512.png in the header/nav and ensure it scales appropriately across breakpoints."
+        }
+      ]
+    }
+  ]
+}

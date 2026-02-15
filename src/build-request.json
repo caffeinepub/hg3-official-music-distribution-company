@@ -1,0 +1,235 @@
+{
+  "kind": "build_request",
+  "title": "HG3 Music Distribution: Auth, Releases, Media Upload, ffmpeg.wasm Video Rendering, and YouTube Upload (OAuth2)",
+  "priority": "normal",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "Implement user authentication using Internet Identity with a complete auth UX: create/login, logout, and a persistent signed-in state across refreshes.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "recent-messages-2",
+          "recent-messages-10"
+        ],
+        "quotes": [
+          "Create a HG3 Official Music Distribution Company with user authentication login/create account/logout",
+          "Users log in, create a release..."
+        ]
+      },
+      "acceptanceCriteria": [
+        "Users can sign in with Internet Identity and see their authenticated state in the UI.",
+        "Users can log out and return to an unauthenticated state.",
+        "Unauthenticated users cannot access release creation/upload pages (they are redirected or shown a sign-in prompt)."
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "text": "Create backend data models and APIs to support per-user music releases, including creating, listing, viewing, and deleting releases. A release must not require a release date and must not require any approval/waiting state.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "recent-messages-2",
+          "recent-messages-10"
+        ],
+        "quotes": [
+          "create new release without release date or waiting for approval just fill in metadata upload artwork and audio",
+          "Users log in, create a release..."
+        ]
+      },
+      "acceptanceCriteria": [
+        "Backend stores releases keyed by authenticated user principal.",
+        "Creating a release requires only metadata fields defined by the app (no release date required).",
+        "There is no backend state machine for approvals; a release becomes available immediately after creation.",
+        "Users can list only their own releases."
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "text": "Build frontend screens to create and manage releases: a dashboard listing releases, a create-release form for metadata, and a release detail page that shows metadata, artwork, audio, conversion status, and YouTube upload status.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "recent-messages-2",
+          "recent-messages-10"
+        ],
+        "quotes": [
+          "just fill in metadata upload artwork and audio",
+          "create a release, upload audio + artwork"
+        ]
+      },
+      "acceptanceCriteria": [
+        "A signed-in user can create a release by entering metadata and saving it.",
+        "A signed-in user can view a list of their releases and open a release detail view.",
+        "The release detail page clearly displays current assets (artwork/audio/video if generated) and actions available."
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "text": "Support uploading and storing artwork and audio files for each release. The app must associate uploaded media with the release and allow users to replace files.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "recent-messages-2",
+          "recent-messages-10"
+        ],
+        "quotes": [
+          "upload artwork and audio",
+          "upload audio + artwork"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Users can upload an artwork image file and an audio file for a release.",
+        "Uploaded assets are persisted on the backend and can be reloaded after refresh.",
+        "Users can replace artwork/audio for an existing release.",
+        "The UI validates basic constraints (file required before conversion; reasonable file type checks for image/audio)."
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "text": "Implement client-side conversion of uploaded audio + a static image into a video using ffmpeg.wasm, with progress feedback, error handling, and storing the generated video output for the release.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "recent-messages-2",
+          "recent-messages-10"
+        ],
+        "quotes": [
+          "start fmepg.wasm to convert audio into a video combined with a static image",
+          "Convert audio to video using ffmpeg.wasm – supported"
+        ]
+      },
+      "acceptanceCriteria": [
+        "User can start a conversion that combines the current release artwork (static image) and audio into a playable video file (e.g., MP4).",
+        "The UI shows conversion progress and handles failures with a clear message.",
+        "After conversion, the user can preview the generated video in the browser.",
+        "The generated video can be saved/attached to the release (persisted via the app’s storage approach)."
+      ]
+    },
+    {
+      "id": "REQ-6",
+      "text": "Add YouTube upload integration using the YouTube Data API and an OAuth 2.0 authorization flow that redirects users to Google login/consent and returns to the app via a configured redirect URI. The app must allow users to enter the YouTube API key, OAuth client ID, OAuth client secret, and redirect URI values, and then upload the generated video to YouTube programmatically.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "recent-messages-2",
+          "recent-messages-10"
+        ],
+        "quotes": [
+          "choose a platform you want to distribute your music to YouTube Music (YouTube Data API key, Oauth 2.0 with URIs)",
+          "enter the API key for YouTube Music and client ID and client secret to upload music to YouTube and redirect to Google's login page and back",
+          "upload the resulting video to YouTube via the YouTube Data API"
+        ]
+      },
+      "acceptanceCriteria": [
+        "The app provides a settings/config UI for: YouTube API key, OAuth client ID, OAuth client secret, and redirect URI.",
+        "Clicking “Connect Google/YouTube” sends the user to Google OAuth consent and returns to the app using the provided redirect URI.",
+        "After authorization, the app can upload the generated video file to YouTube using the YouTube Data API and show upload progress and final success/failure status.",
+        "Upload requires an existing generated video; the UI prevents upload if no video is available."
+      ]
+    },
+    {
+      "id": "REQ-7",
+      "text": "Persist and display per-release distribution status for YouTube (e.g., not connected / connected / upload in progress / uploaded with resulting YouTube video ID/URL), and show the resulting YouTube link when available.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "recent-messages-10"
+        ],
+        "quotes": [
+          "upload the resulting video to YouTube via the YouTube Data API"
+        ]
+      },
+      "acceptanceCriteria": [
+        "After an upload attempt, the release detail page displays the current YouTube status.",
+        "On successful upload, the app stores and displays the YouTube video ID and a clickable URL.",
+        "Status remains visible after page refresh."
+      ]
+    },
+    {
+      "id": "REQ-8",
+      "text": "Apply a coherent, distinctive visual theme for the HG3 Official Music Distribution app (colors, typography, spacing, and component styling) and use it consistently across auth, dashboard, release creation, and release detail flows.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "recent-messages-2"
+        ],
+        "quotes": [
+          "Create a HG3 Official Music Distribution Company"
+        ]
+      },
+      "acceptanceCriteria": [
+        "All primary pages share consistent typography, color palette, and layout structure.",
+        "Buttons, forms, and navigation look and behave consistently across the app.",
+        "The design does not rely on default unstyled elements; Tailwind styling is applied throughout."
+      ]
+    },
+    {
+      "id": "REQ-9",
+      "text": "Add a minimal “Manual distribution links” section on the release detail page that presents outbound links to the upload pages for Audiomack, SoundCloud, and Bandcamp (no automated uploads).",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "recent-messages-2"
+        ],
+        "quotes": [
+          "manually upload the music yourself to audio only platforms like Audiomack (Upload page) SoundCloud (Upload page) Bandcamp (Upload Page)"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Release detail page shows links to Audiomack upload, SoundCloud upload, and Bandcamp upload pages.",
+        "The app does not attempt to upload to those services automatically."
+      ]
+    },
+    {
+      "id": "REQ-10",
+      "text": "Generate and include basic static brand assets for the app (logo + simple favicon) and render them in the UI (header/nav and browser tab). Store generated images under frontend/public/assets/generated.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "recent-messages-2"
+        ],
+        "quotes": [
+          "HG3 Official Music Distribution Company"
+        ]
+      },
+      "acceptanceCriteria": [
+        "A generated logo image is present in frontend/public/assets/generated and displayed in the app header.",
+        "A generated favicon is present in frontend/public/assets/generated and used by the app.",
+        "Assets are loaded as static files (not served through the backend)."
+      ]
+    }
+  ],
+  "constraints": [
+    "Backend must remain a single Motoko actor in the main backend file (single-actor architecture).",
+    "Use Internet Identity for authentication; do not add third-party auth providers.",
+    "Do not implement automatic uploads/integrations for Audiomack, SoundCloud, or Bandcamp beyond linking to their upload pages.",
+    "User-facing text must be in English.",
+    "Do not edit files under frontend/src/components/ui or other immutable paths listed in SYSTEM_CONTEXT; compose those components instead."
+  ],
+  "nonGoals": [
+    "Implementing a YouTube Music-specific API integration (use YouTube Data API only).",
+    "Programmatic uploading to youtube.com/upload (web upload page) instead of using the YouTube Data API.",
+    "Real-time collaboration, chat, or WebSocket-based features.",
+    "External databases or non-Internet-Computer backend services."
+  ],
+  "imageRequirements": {
+    "required": [
+      "Modern music distribution company logo mark with the text “HG3” (hg3-logo.dim_512x512.png)",
+      "Simple “HG3” favicon icon (hg3-favicon.dim_128x128.png)"
+    ],
+    "edits": []
+  },
+  "userProfileUpdate": {
+    "goalsToAdd": [],
+    "goalsToRemove": [],
+    "preferencesToAdd": [
+      "Use English for any user-facing text"
+    ],
+    "preferencesToRemove": [],
+    "miscToAdd": [],
+    "miscToRemove": [],
+    "fieldsToSet": {},
+    "fieldsToDelete": []
+  }
+}
